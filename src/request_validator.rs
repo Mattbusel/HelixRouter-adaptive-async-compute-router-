@@ -63,7 +63,7 @@ pub struct SchemaField {
 #[derive(Debug)]
 enum JsonVal<'a> {
     Null,
-    Bool(bool),
+    Bool(#[allow(dead_code)] bool),
     Number(f64),
     Str(&'a str),
     Array(Vec<JsonVal<'a>>),
@@ -85,12 +85,11 @@ fn parse_json(input: &str) -> Option<(JsonVal<'_>, usize)> {
     if s.starts_with("false") {
         return Some((JsonVal::Bool(false), offset + 5));
     }
-    if s.starts_with('"') {
+    if let Some(inner) = s.strip_prefix('"') {
         // String — find closing quote, handling simple escapes
-        let inner = &s[1..];
-        let mut chars = inner.char_indices();
+        let chars = inner.char_indices();
         let mut escaped = false;
-        while let Some((i, c)) = chars.next() {
+        for (i, c) in chars {
             if escaped {
                 escaped = false;
                 continue;
@@ -418,7 +417,7 @@ impl RequestValidator {
 
     /// Register a validation config for a route prefix.
     pub fn add_config(&self, route_prefix: &str, config: RequestValidationConfig) {
-        let mut configs = self.configs.write().unwrap();
+        let mut configs = self.configs.write().unwrap_or_else(std::sync::PoisonError::into_inner);
         configs.insert(route_prefix.to_string(), config);
     }
 
@@ -451,7 +450,7 @@ impl RequestValidator {
         body: &str,
     ) -> ValidationResult {
         self.total_validated.fetch_add(1, Ordering::Relaxed);
-        let configs = self.configs.read().unwrap();
+        let configs = self.configs.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         let Some(cfg) = Self::find_config(&configs, route) else {
             // No config → pass through
             return ValidationResult { valid: true, errors: vec![] };
@@ -510,14 +509,13 @@ impl RequestValidator {
                 None if req.required => {
                     errors.push(format!("missing required header '{}'", req.name));
                 }
-                Some(val) if !req.allowed_values.is_empty() => {
-                    if !req.allowed_values.iter().any(|av| av.as_str() == *val) {
+                Some(val) if !req.allowed_values.is_empty()
+                    && !req.allowed_values.iter().any(|av| av.as_str() == *val) => {
                         errors.push(format!(
                             "header '{}' value '{}' not in allowed list",
                             req.name, val
                         ));
                     }
-                }
                 _ => {}
             }
         }

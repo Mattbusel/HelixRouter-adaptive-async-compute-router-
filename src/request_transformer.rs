@@ -227,12 +227,11 @@ impl RequestTransformer {
             let prefix = &pattern[..star_pos];
             let suffix = &pattern[star_pos + 1..];
 
-            if path.starts_with(prefix) {
-                let after_prefix = &path[prefix.len()..];
+            if let Some(after_prefix) = path.strip_prefix(prefix) {
                 let captured = if suffix.is_empty() {
                     after_prefix
-                } else if after_prefix.ends_with(suffix) {
-                    &after_prefix[..after_prefix.len() - suffix.len()]
+                } else if let Some(captured) = after_prefix.strip_suffix(suffix) {
+                    captured
                 } else {
                     // Pattern suffix does not match — return original.
                     return path.to_string();
@@ -299,7 +298,7 @@ impl Default for TransformerPipeline {
 const B64_CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 fn base64_encode(input: &[u8]) -> String {
-    let mut out = String::with_capacity((input.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
     let mut i = 0;
     while i + 2 < input.len() {
         let n = (u32::from(input[i]) << 16)

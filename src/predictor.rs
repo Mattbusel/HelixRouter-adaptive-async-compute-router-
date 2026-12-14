@@ -238,7 +238,7 @@ impl LoadPredictor {
     ///
     /// Should be called once per scheduler tick (e.g., every 1–5 seconds).
     pub fn record_arrival(&self, arrivals: u64) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let old_forecast = state.forecast_rate();
         state.record_arrival(arrivals);
         let new_forecast = state.forecast_rate();
@@ -288,7 +288,7 @@ impl LoadPredictor {
     /// Returns the blended forecast arrival rate (jobs/tick).
     #[must_use]
     pub fn forecast_rate(&self) -> f64 {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.forecast_rate()
     }
 
@@ -297,7 +297,7 @@ impl LoadPredictor {
     /// Callers should increase available worker capacity in response.
     #[must_use]
     pub fn should_prewarm(&self) -> bool {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.forecast_rate() >= state.cfg.prewarm_threshold
     }
 
@@ -306,14 +306,14 @@ impl LoadPredictor {
     /// Callers should proactively reject or defer non-critical work.
     #[must_use]
     pub fn should_shed_load(&self) -> bool {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.forecast_rate() >= state.cfg.shed_threshold
     }
 
     /// Returns a full snapshot of the predictor's current state.
     #[must_use]
     pub fn snapshot(&self) -> PredictorSnapshot {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         PredictorSnapshot {
             smoothed_rate: state.smoothed_rate,
             forecast_rate: state.forecast_rate(),
@@ -327,14 +327,14 @@ impl LoadPredictor {
 
     /// Reset all EMA and hourly-bucket state.
     pub fn reset(&self) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         *state = PredictorState::new(state.cfg.clone());
         info!("LoadPredictor: state reset");
     }
 
     /// Update the configuration at runtime. Resets accumulated state.
     pub fn update_config(&self, cfg: PredictorConfig) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         *state = PredictorState::new(cfg);
         info!("LoadPredictor: config updated and state reset");
     }

@@ -36,6 +36,7 @@ fn cheap_job() -> Job {
     }
 }
 
+#[allow(dead_code)]
 fn expensive_job() -> Job {
     Job {
         id: 2,

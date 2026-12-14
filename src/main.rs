@@ -2,42 +2,15 @@ use std::{net::SocketAddr, path::PathBuf, time::Duration};
 
 use tracing_subscriber::EnvFilter;
 
-mod adaptive_circuit_breaker;
-mod admission;
-mod affinity;
-mod autoscaler;
-mod canary;
-mod chaos;
-mod config;
-mod cost_model;
-mod cost_router;
-mod dag;
-mod deadline;
-mod downstream_pressure;
-mod explainer;
-mod metrics;
-mod neural_router;
-mod predictive_autoscaler;
-mod predictor;
-mod priority_balancer;
-mod priority_monitor;
-mod reservation;
-mod router;
-mod simulator;
-mod strategies;
-mod streaming;
-mod types;
-mod web;
+use helixrouter::chaos;
+use helixrouter::config;
+use helixrouter::neural_router;
+use helixrouter::router;
+use helixrouter::simulator;
+use helixrouter::types;
+use helixrouter::web;
 #[cfg(feature = "distributed")]
-mod distributed_router;
-mod bandit;
-mod tracing_span;
-mod dedup;
-mod sla_queue;
-mod flow_control;
-mod result_cache;
-mod timeout_mgr;
-mod retry;
+use helixrouter::distributed_router;
 
 use config::{watch_config_with_callback, RouterConfig};
 use router::Router;
@@ -119,19 +92,19 @@ async fn run_offline_simulator(trace_path: &str, cfg: RouterConfig) {
             _ => JobKind::HashMix,
         };
 
-        let size_hint: u64 = entry.get("size_hint").and_then(|v| v.as_u64()).unwrap_or(1024);
-        let submit_ms: u64 = entry.get("submit_ms").and_then(|v| v.as_u64()).unwrap_or(0);
+        let size_hint: u64 = entry.get("size_hint").and_then(serde_json::Value::as_u64).unwrap_or(1024);
+        let submit_ms: u64 = entry.get("submit_ms").and_then(serde_json::Value::as_u64).unwrap_or(0);
 
         // Map size_hint to compute_cost heuristically.
         let compute_cost = size_hint.clamp(100, 500_000);
         let scaling_potential: f32 = entry
             .get("scaling_potential")
-            .and_then(|v| v.as_f64())
+            .and_then(serde_json::Value::as_f64)
             .map(|f| f as f32)
             .unwrap_or(0.5);
         let latency_budget_ms: u64 = entry
             .get("latency_budget_ms")
-            .and_then(|v| v.as_u64())
+            .and_then(serde_json::Value::as_u64)
             .unwrap_or(200);
 
         let job = Job {

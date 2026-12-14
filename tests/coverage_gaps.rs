@@ -8,12 +8,13 @@
 //! - **Neural router**: all-zero feature vectors, out-of-range feature values
 //! - **Strategies**: every strategy variant produces a valid backend selection
 //! - **Web**: StatsResponse JSON structure, config accept/reject round-trips
+#![allow(clippy::field_reassign_with_default)]
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use helixrouter::{
     autoscaler::{Autoscaler, AutoscalerConfig, LoadObservation, ScaleDirection},
-    config::{ConfigError, RouterConfig, RouterConfigPatch},
+    config::{RouterConfig, RouterConfigPatch},
     neural_router::{NeuralRouter, NeuralRouterConfig, StrategyOutcome},
     router::{choose_strategy, Router},
     types::{Job, JobKind, Strategy},
@@ -711,7 +712,6 @@ fn strategy_all_five_variants_are_reachable() {
 // by downstream consumers (EOT's HelixBridge) are present and correctly typed.
 // They do not require a live HTTP server.
 
-use helixrouter::router::NeuralSnapshot;
 
 /// The NeuralSnapshot returned by the router serialises all fields required
 /// by EOT's /api/neural consumer.

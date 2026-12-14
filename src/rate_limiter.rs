@@ -130,7 +130,7 @@ impl RateLimiter {
 
     /// Add a rate-limiting rule.
     pub fn add_rule(&self, rule: RateLimitRule) {
-        self.rules.write().unwrap().push(rule);
+        self.rules.write().unwrap_or_else(std::sync::PoisonError::into_inner).push(rule);
     }
 
     /// Check whether `route` from `client_id` is within its rate limit.
@@ -138,7 +138,7 @@ impl RateLimiter {
     /// The first matching rule (by longest prefix) is applied.
     pub fn check_request(&self, route: &str, client_id: &str) -> RateLimitDecision {
         // Find the best-matching rule (longest prefix).
-        let rules = self.rules.read().unwrap();
+        let rules = self.rules.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         let rule = rules
             .iter()
             .filter(|r| route.starts_with(r.route_prefix.as_str()))
@@ -161,15 +161,15 @@ impl RateLimiter {
 
         let key = format!("{prefix}:{client_id}");
         let allowed = {
-            let mut windows = self.windows.write().unwrap();
-            let window = windows.entry(key).or_insert_with(ClientWindow::new);
+            let mut windows = self.windows.write().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let window = windows.entry(key).or_default();
             window.record_and_check(limit, window_secs, burst)
         };
 
         if allowed {
             self.total_allowed.fetch_add(1, Ordering::Relaxed);
             // Approximate remaining.
-            let windows = self.windows.read().unwrap();
+            let windows = self.windows.read().unwrap_or_else(std::sync::PoisonError::into_inner);
             let key2 = format!("{prefix}:{client_id}");
             let used = windows
                 .get(&key2)
@@ -198,7 +198,7 @@ impl RateLimiter {
     pub fn cleanup_expired_windows(&self) {
         self.windows
             .write()
-            .unwrap()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .retain(|_, w| !w.timestamps.is_empty());
     }
 }

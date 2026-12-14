@@ -348,7 +348,7 @@ impl ChaosLayer {
         self.submitted_counter.fetch_add(1, Ordering::Relaxed);
 
         let outcome = {
-            let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+            let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             state.decide(job.id)
         };
 
@@ -388,13 +388,13 @@ impl ChaosLayer {
     /// Returns `true` if chaos mode is enabled.
     #[must_use]
     pub fn is_enabled(&self) -> bool {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.cfg.enabled
     }
 
     /// Enable or disable chaos mode at runtime.
     pub fn set_enabled(&self, enabled: bool) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.cfg.enabled = enabled;
         if enabled {
             info!("ChaosLayer: chaos mode enabled at runtime");
@@ -406,7 +406,7 @@ impl ChaosLayer {
     /// Update the full configuration at runtime (resets PRNG to maintain reproducibility
     /// only if a new seed is provided; otherwise the PRNG continues from its current state).
     pub fn update_config(&self, cfg: ChaosConfig) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(seed) = cfg.seed {
             state.rng = Lcg64::new(seed);
         }
@@ -417,7 +417,7 @@ impl ChaosLayer {
     /// Return a statistics snapshot.
     #[must_use]
     pub fn snapshot(&self) -> ChaosSnapshot {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         ChaosSnapshot {
             enabled: state.cfg.enabled,
             total_submitted: state.total_submitted,

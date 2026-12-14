@@ -617,14 +617,14 @@ mod tests {
         let _holder = tokio::spawn(async move {
             mgr2.execute("tight", || async move {
                 b2.wait().await;
-                tokio::time::sleep(Duration::from_secs(10)).await
+                tokio::time::sleep(Duration::from_secs(10)).await;
             }).await
         });
 
         barrier.wait().await;
 
         // Second request should be rejected (queue depth 0).
-        let result = mgr.execute("tight", || async { () }).await;
+        let result = mgr.execute("tight", || async {  }).await;
         assert!(matches!(result, Err(ServiceBulkheadError::QueueFull)));
     }
 

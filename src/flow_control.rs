@@ -167,7 +167,7 @@ impl FlowController {
     /// 3. If the global token count is ≤ 20 % of burst capacity: `Throttled`.
     /// 4. Otherwise: `Admitted`.
     pub fn try_admit(&self, kind: &str) -> AdmitResult {
-        let mut s = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let mut s = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         s.refill_global();
 
         // Check per-kind limit if configured.
@@ -210,7 +210,7 @@ impl FlowController {
 
     /// Return a point-in-time snapshot of controller statistics.
     pub fn stats(&self) -> FlowStats {
-        let s = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let s = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         FlowStats {
             admitted: s.admitted,
             throttled: s.throttled,
@@ -221,19 +221,19 @@ impl FlowController {
 
     /// Return the current token count.
     pub fn current_tokens(&self) -> f64 {
-        let s = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let s = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         s.tokens
     }
 
     /// Return the burst capacity.
     pub fn burst(&self) -> u32 {
-        let s = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let s = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         s.config.burst
     }
 
     /// Update the configuration at runtime.
     pub fn update_config(&self, config: FlowConfig) {
-        let mut s = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let mut s = self.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         s.config = config;
     }
 }

@@ -144,7 +144,7 @@ impl CanaryDeployment {
     ///
     /// Traffic split is based on `seed % 100 < traffic_pct`.
     pub fn route_request(&self, seed: u64) -> &str {
-        let stage = self.stage.lock().unwrap_or_else(|e| e.into_inner());
+        let stage = self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let pct = match *stage {
             CanaryStage::Running { traffic_pct } => traffic_pct,
             _ => 0.0,
@@ -182,7 +182,7 @@ impl CanaryDeployment {
         let last = self
             .last_step_at
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         last.elapsed().as_secs() >= self.config.step_interval_secs
     }
 
@@ -191,7 +191,7 @@ impl CanaryDeployment {
     /// Returns the new traffic percentage, or an error if the deployment is
     /// not in the `Running` stage.
     pub fn advance(&self) -> Result<f64, String> {
-        let mut stage = self.stage.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stage = self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let new_pct = match *stage {
             CanaryStage::Running { traffic_pct } => {
                 let next = (traffic_pct + self.config.step_pct).min(100.0);
@@ -206,7 +206,7 @@ impl CanaryDeployment {
         let mut last = self
             .last_step_at
             .lock()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         *last = Instant::now();
         Ok(new_pct)
     }
@@ -233,19 +233,19 @@ impl CanaryDeployment {
 
     /// Roll back the deployment to baseline.
     pub fn rollback(&self) {
-        let mut stage = self.stage.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stage = self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         *stage = CanaryStage::RollingBack;
     }
 
     /// Promote the canary to 100 % traffic and mark as complete.
     pub fn promote(&self) {
-        let mut stage = self.stage.lock().unwrap_or_else(|e| e.into_inner());
+        let mut stage = self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         *stage = CanaryStage::Complete;
     }
 
     /// Return a status snapshot.
     pub fn status_report(&self) -> CanaryStatus {
-        let stage = self.stage.lock().unwrap_or_else(|e| e.into_inner());
+        let stage = self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let stage_str = match &*stage {
             CanaryStage::Inactive => "Inactive".to_string(),
             CanaryStage::Running { traffic_pct } => format!("Running({traffic_pct:.1}%)"),
@@ -322,7 +322,7 @@ impl CanaryManager {
             let dep = entry.value();
             // Only advance Running deployments.
             {
-                let stage = dep.stage.lock().unwrap_or_else(|e| e.into_inner());
+                let stage = dep.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 if !matches!(*stage, CanaryStage::Running { .. }) {
                     continue;
                 }
@@ -332,17 +332,14 @@ impl CanaryManager {
             }
             // Health check before advancing.
             if let Err(reason) = dep.check_health() {
-                let mut stage = dep.stage.lock().unwrap_or_else(|e| e.into_inner());
+                let mut stage = dep.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
                 *stage = CanaryStage::Failed(reason);
                 continue;
             }
-            match dep.advance() {
-                Ok(new_pct) => {
-                    if new_pct >= 100.0 && dep.config.auto_promote {
-                        dep.promote();
-                    }
+            if let Ok(new_pct) = dep.advance() {
+                if new_pct >= 100.0 && dep.config.auto_promote {
+                    dep.promote();
                 }
-                Err(_) => {}
             }
         }
     }

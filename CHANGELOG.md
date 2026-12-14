@@ -7,6 +7,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.4.2] - 2026-12-14
+
+### Fixed
+- **`cargo binstall helixrouter` downloads the prebuilt binary again.** The binstall metadata pointed at GitLab-style `/-/releases/...` URLs that do not exist on GitHub, so every binstall fell back to compiling from source. It now points at the GitHub release archives the release workflow publishes (`helixrouter-v<version>-<target>.tar.gz`, `.zip` on Windows; checked: both return 200 for v1.4.1 and the archive holds `helixrouter-v<version>-<target>/helixrouter`).
+- The `helixrouter` binary links the library instead of re-declaring 35 of its modules (about 24,000 lines) with `mod`, which compiled them a second time and produced 192 dead-code warnings.
+- `cargo clippy --all-targets -- -D warnings` passes, and CI now runs it. Library code no longer panics on a poisoned lock in `RateLimiter`, `RequestDeduplicator` (idempotency and fingerprint stores), `RequestValidator` and `RetryMiddleware`: it recovers the guard instead of calling `unwrap()`. `DeadlineScheduler` no longer uses `expect` after `peek`, and its overdue slack no longer wraps on huge durations. `needless_pass_by_value` is allowed in `Cargo.toml` because changing those public signatures would break callers.
+- Removed the redundant `homepage` (same URL as `repository`) and the placeholder author e-mail from the package metadata.
+
 ## [1.4.1] - 2026-11-16
 
 - Package metadata only: `repository` points at https://github.com/Mattbusel/HelixRouter-adaptive-async-compute-router- (the GitHub repository, where issues, releases and the dependents graph are), no code change from 1.4.0.

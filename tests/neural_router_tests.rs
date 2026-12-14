@@ -6,6 +6,7 @@
 //! - Per-job-kind bias after targeted training
 //! - Epsilon=1 exploration pool
 //! - Interaction between multiple job kinds in a shared router
+#![allow(clippy::needless_range_loop)]
 
 use helixrouter::neural_router::{NeuralRouter, NeuralRouterConfig, StrategyOutcome};
 use helixrouter::types::{Job, JobKind, Strategy};
@@ -598,7 +599,7 @@ fn weights_all_finite_after_many_mixed_outcomes() {
     for i in 0..300usize {
         let job = &jobs[i % 3];
         let pressure = pressures[i % 3];
-        let strategy = strategies[i % 5].clone();
+        let strategy = strategies[i % 5];
         let outcome = if i % 7 == 0 {
             dropped(strategy)
         } else if i % 3 == 0 {

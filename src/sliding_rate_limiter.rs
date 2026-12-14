@@ -292,7 +292,7 @@ impl SlidingWindowLimiter {
     pub fn cleanup_stale(&self, now_ms: u64) {
         let stale_cutoff = now_ms.saturating_sub(2 * self.config.window_ms);
         self.clients.retain(|_, v| {
-            let mut window = match v.lock() {
+            let window = match v.get_mut() {
                 Ok(g) => g,
                 Err(p) => p.into_inner(),
             };

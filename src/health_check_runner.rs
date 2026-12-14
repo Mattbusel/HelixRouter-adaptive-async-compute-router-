@@ -129,8 +129,8 @@ impl CheckState {
                 self.healthy.store(false, Ordering::Relaxed);
             }
         }
-        let mut last = self.last_result.lock().unwrap_or_else(|e| e.into_inner());
-        let mut hist = self.history.lock().unwrap_or_else(|e| e.into_inner());
+        let mut last = self.last_result.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut hist = self.history.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         *last = Some(result.clone());
         hist.push(result);
     }
@@ -144,7 +144,7 @@ impl CheckState {
     pub fn history(&self) -> Vec<CheckResult> {
         self.history
             .lock()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
     }
 }
@@ -376,7 +376,7 @@ impl HealthCheckRunner {
                 let latency = c
                     .last_result
                     .lock()
-                    .unwrap_or_else(|e| e.into_inner())
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
                     .as_ref()
                     .map(|r| r.latency_ms)
                     .unwrap_or(0);
@@ -457,6 +457,7 @@ fn current_unix_ts() -> u64 {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 #[allow(deprecated)] // the bookkeeping tests below drive the old run_all_once
 mod tests {
     use super::*;

@@ -178,7 +178,7 @@ impl PeerRegistry {
             .filter(|p| {
                 self.health
                     .get(&p.peer_id)
-                    .map_or(false, |h| h.is_healthy)
+                    .is_some_and(|h| h.is_healthy)
             })
             .collect()
     }
@@ -231,7 +231,7 @@ impl PeerRegistry {
                     && self
                         .health
                         .get(&p.peer_id)
-                        .map_or(false, |h| h.is_healthy)
+                        .is_some_and(|h| h.is_healthy)
             })
             .min_by_key(|p| {
                 self.health
@@ -272,7 +272,7 @@ mod tests {
             address: "127.0.0.1".to_string(),
             port: 8080,
             service_type: service.to_string(),
-            tags: tags.iter().map(|t| t.to_string()).collect(),
+            tags: tags.iter().map(std::string::ToString::to_string).collect(),
             joined_at: 0,
         }
     }

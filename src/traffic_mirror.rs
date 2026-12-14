@@ -213,6 +213,7 @@ pub struct MirrorStats {
 /// Compute the Levenshtein edit distance between two strings.
 ///
 /// Uses a full DP matrix; suitable for short-to-medium strings.
+#[allow(clippy::needless_range_loop)] // textbook edit-distance DP
 pub fn levenshtein_distance(a: &str, b: &str) -> usize {
     let a_chars: Vec<char> = a.chars().collect();
     let b_chars: Vec<char> = b.chars().collect();

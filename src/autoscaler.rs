@@ -456,7 +456,7 @@ mod tests {
     /// Feed `count` low-load, low-pressure observations.
     fn feed_low_load(autoscaler: &mut Autoscaler, count: usize) {
         for i in 0..count {
-            autoscaler.observe(obs(i as u64, i as u64 * 1, 0.10, 0.0));
+            autoscaler.observe(obs(i as u64, i as u64, 0.10, 0.0));
         }
     }
 
@@ -1170,7 +1170,7 @@ mod tests {
         let mut a = default_autoscaler();
         // Alternate between high and low rates to create variance
         for i in 0..20u64 {
-            let jobs = if i % 2 == 0 { i * 1 } else { i * 100 };
+            let jobs = if i % 2 == 0 { i } else { i * 100 };
             a.observe(obs(i, jobs, 0.5, 0.0));
         }
         assert!(

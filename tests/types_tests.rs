@@ -75,7 +75,7 @@ fn test_strategy_ord() {
 }
 #[test]
 fn test_strategy_sort() {
-    let mut v = vec![Strategy::Drop, Strategy::Inline];
+    let mut v = [Strategy::Drop, Strategy::Inline];
     v.sort();
     assert_eq!(v[0], Strategy::Inline);
 }
@@ -89,7 +89,7 @@ fn test_strategy_unique() {
         Strategy::Drop,
     ]
     .iter()
-    .map(|x| x.to_string())
+    .map(std::string::ToString::to_string)
     .collect();
     assert_eq!(s.len(), 5);
 }
@@ -180,7 +180,7 @@ fn test_jk_unique() {
         JobKind::MonteCarloRisk,
     ]
     .iter()
-    .map(|k| k.to_string())
+    .map(std::string::ToString::to_string)
     .collect();
     assert_eq!(s.len(), 3);
 }

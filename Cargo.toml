@@ -1,33 +1,29 @@
 [package]
 name = "helixrouter"
-version = "1.4.1"
+version = "1.4.2"
 edition = "2021"
 rust-version = "1.85"
 description = "Decides, per job, whether to run it inline, spawn it, queue it on a CPU pool, batch it or drop it, based on its cost and live load. Tokio library plus a live web dashboard."
 repository = "https://github.com/Mattbusel/HelixRouter-adaptive-async-compute-router-"
-homepage = "https://github.com/Mattbusel/HelixRouter-adaptive-async-compute-router-"
 documentation = "https://docs.rs/helixrouter"
 license = "MIT"
 keywords = ["tokio", "scheduler", "backpressure", "load-shedding", "router"]
 categories = ["asynchronous", "concurrency", "network-programming", "command-line-utilities"]
-authors = ["Matt Busel <matt@example.com>"]
+authors = ["Matt Busel"]
 readme = "README.md"
 exclude = ["dashboard.png", "Screenshot*", "Doc.txt", "Expand Doc.txt", "yaml", "scripts/", "assets/", ".claude/", "*.obj", "CLAUDE.md", "AGENTS.md"]
 
 # `cargo binstall helixrouter` downloads the release archive instead of
 # compiling. Asset names come from .github/workflows/release.yml.
 [package.metadata.binstall]
-pkg-url = "{ repo }/-/releases/v{ version }/downloads/helixrouter-{ target }.tar.gz"
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-v{ version }-{ target }.tar.gz"
+bin-dir = "{ name }-v{ version }-{ target }/{ bin }{ binary-ext }"
 pkg-fmt = "tgz"
 disabled-strategies = ["quick-install"]
 
-[package.metadata.binstall.overrides.x86_64-unknown-linux-gnu]
-pkg-url = "{ repo }/-/releases/v{ version }/downloads/helixrouter-linux-x86_64.tar.gz"
-bin-dir = "helixrouter-v{ version }-x86_64-unknown-linux-gnu/{ bin }"
-
 [package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
-pkg-url = "{ repo }/-/releases/v{ version }/downloads/helixrouter-windows-x86_64.exe"
-pkg-fmt = "bin"
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-v{ version }-{ target }.zip"
+pkg-fmt = "zip"
 
 [[bin]]
 name = "helixrouter"
@@ -119,5 +115,7 @@ panic = "deny"
 # Catch common correctness pitfalls.
 large_futures = "warn"
 redundant_closure_for_method_calls = "warn"
-needless_pass_by_value = "warn"
+# Public signatures that take ownership are kept: narrowing them to references
+# would break callers (semver). New code should still borrow where it can.
+needless_pass_by_value = "allow"
 semicolon_if_nothing_returned = "warn"

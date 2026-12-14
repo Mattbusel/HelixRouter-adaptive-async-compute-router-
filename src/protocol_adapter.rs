@@ -295,8 +295,7 @@ fn extract_json_string(json: &str, key: &str) -> Option<String> {
     let after_key = &json[pos + needle.len()..];
     let colon_pos = after_key.find(':')?;
     let after_colon = after_key[colon_pos + 1..].trim_start();
-    if after_colon.starts_with('"') {
-        let inner = &after_colon[1..];
+    if let Some(inner) = after_colon.strip_prefix('"') {
         let end = inner.find('"')?;
         Some(inner[..end].to_string())
     } else {
@@ -352,8 +351,7 @@ fn extract_json_headers(json: &str) -> HashMap<String, String> {
             None => break,
         };
         let after_colon = after_key[colon + 1..].trim_start();
-        if after_colon.starts_with('"') {
-            let inner_val = &after_colon[1..];
+        if let Some(inner_val) = after_colon.strip_prefix('"') {
             let ve = match inner_val.find('"') {
                 Some(v) => v,
                 None => break,

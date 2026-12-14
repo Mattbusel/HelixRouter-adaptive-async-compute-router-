@@ -307,7 +307,7 @@ impl DeadlineScheduler {
             while let Some(entry) = q.peek() {
                 if entry.deadline <= now {
                     // Deadline already passed — emit miss and discard.
-                    let entry = q.pop().expect("peek succeeded");
+                    let Some(entry) = q.pop() else { break };
                     let overdue_ms = now
                         .duration_since(entry.deadline)
                         .as_millis()
@@ -325,7 +325,7 @@ impl DeadlineScheduler {
                     });
                 } else {
                     // Deadline is in the future — dispatch.
-                    let entry = q.pop().expect("peek succeeded");
+                    let Some(entry) = q.pop() else { break };
                     to_run.push(entry.job);
                 }
             }
@@ -345,7 +345,7 @@ impl DeadlineScheduler {
                         .duration_since(deadline)
                         .as_millis()
                         .try_into()
-                        .unwrap_or(i64::MAX as u128) as i64)
+                        .unwrap_or(i64::MAX))
                 });
 
             debug!(job_id, slack_ms, "DeadlineScheduler: dispatching job");
@@ -361,7 +361,7 @@ impl DeadlineScheduler {
                                 .duration_since(deadline)
                                 .as_millis()
                                 .try_into()
-                                .unwrap_or(i64::MAX as u128) as i64)
+                                .unwrap_or(i64::MAX))
                         });
                     self.inner.completed_count.fetch_add(1, Ordering::Relaxed);
                     let _ = self.inner.event_tx.send(DeadlineEvent::Completed {

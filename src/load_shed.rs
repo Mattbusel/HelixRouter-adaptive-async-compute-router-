@@ -176,7 +176,7 @@ impl LoadShedder {
 
                 if p99 > target && depth > self.capacity / 2 {
                     // shed_prob = min((p99/target − 1), 0.9)
-                    let shed_prob = ((p99 / target) - 1.0).min(0.9).max(0.0);
+                    let shed_prob = ((p99 / target) - 1.0).clamp(0.0, 0.9);
                     if self.inner.lcg_f64() < shed_prob {
                         self.inner.last_reason.store(3, Ordering::Relaxed);
                         true

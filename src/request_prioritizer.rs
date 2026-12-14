@@ -87,7 +87,7 @@ pub struct PrioritizedRequest {
 impl PrioritizedRequest {
     /// Returns `true` if the request has exceeded its deadline.
     fn is_overdue(&self, now_ms: u64) -> bool {
-        self.deadline_ms.map_or(false, |dl| now_ms >= dl)
+        self.deadline_ms.is_some_and(|dl| now_ms >= dl)
     }
 }
 
@@ -284,7 +284,7 @@ impl RequestPrioritizer {
 
     /// Total number of requests currently queued.
     pub fn len(&self) -> usize {
-        self.queues.values().map(|q| q.len()).sum()
+        self.queues.values().map(std::collections::VecDeque::len).sum()
     }
 
     /// Returns `true` if no requests are queued.

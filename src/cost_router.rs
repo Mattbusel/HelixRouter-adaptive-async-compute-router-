@@ -403,18 +403,18 @@ impl CostRouter {
                     budget_pressure,
                     "CostRouter: dropping job — hard budget pressure + high cost"
                 );
-                return Err(CostBudgetError {
+                Err(CostBudgetError {
                     job_id: job.id,
                     normalised_cost,
                     budget_pressure,
-                });
+                })
             }
             Strategy::Inline => {
                 self.inner.cost_inline_count.fetch_add(1, Ordering::Relaxed);
                 // Cheap job: record cost and let base router decide (it will likely go inline).
                 self.inner.budget.lock().await.record(normalised_cost);
                 let result = self.router.submit(job).await;
-                return Ok(result);
+                Ok(result)
             }
             Strategy::Batch => {
                 self.inner.cost_batch_count.fetch_add(1, Ordering::Relaxed);
@@ -429,13 +429,13 @@ impl CostRouter {
                 );
                 self.inner.budget.lock().await.record(normalised_cost);
                 let result = self.router.submit(job).await;
-                return Ok(result);
+                Ok(result)
             }
             _ => {
                 // Spawn or CpuPool — no strong cost model opinion; forward to router.
                 self.inner.budget.lock().await.record(normalised_cost);
                 let result = self.router.submit(job).await;
-                return Ok(result);
+                Ok(result)
             }
         }
     }

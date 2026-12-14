@@ -1,4 +1,5 @@
 //! Comprehensive tests for the config module.
+#![allow(clippy::field_reassign_with_default)]
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 use helixrouter::config::{ConfigError, RouterConfig};

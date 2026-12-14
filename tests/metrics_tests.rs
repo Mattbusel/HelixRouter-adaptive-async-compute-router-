@@ -4,6 +4,7 @@
 //! `MetricsStore` accumulation, `prometheus_text` output format, and the
 //! `latency_summaries` helper.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#![allow(clippy::approx_constant)]
 use helixrouter::{
     metrics::{
         latency_summaries, prometheus_text, LatencyAgg, LatencySummary, MetricsStore,

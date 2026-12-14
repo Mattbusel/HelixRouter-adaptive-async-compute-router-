@@ -135,7 +135,7 @@ impl ConnectionPool {
     /// and the pool has not reached `max_connections`, creates a new one.
     /// Returns `None` if at capacity with no idle slots.
     pub fn acquire(&self, now_ms: u64) -> Option<u64> {
-        let mut conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let mut conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 
         // Find an idle connection.
         if let Some(conn) = conns.iter_mut().find(|c| c.state == ConnectionState::Idle) {
@@ -171,7 +171,7 @@ impl ConnectionPool {
     /// If `had_error` is `true` the connection is marked `Unhealthy`; otherwise
     /// it reverts to `Idle`.
     pub fn release(&self, conn_id: u64, now_ms: u64, had_error: bool) {
-        let mut conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let mut conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(conn) = conns.iter_mut().find(|c| c.id == conn_id) {
             conn.last_used_ms = now_ms;
             if had_error {
@@ -188,7 +188,7 @@ impl ConnectionPool {
     ///
     /// Returns the number of connections evicted.
     pub fn evict_stale(&self, now_ms: u64) -> usize {
-        let mut conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let mut conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let before = conns.len();
         conns.retain(|c| {
             match c.state {
@@ -216,7 +216,7 @@ impl ConnectionPool {
     ///
     /// Returns the IDs of connections that were marked unhealthy.
     pub fn health_check_all(&self, now_ms: u64) -> Vec<u64> {
-        let mut conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let mut conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut marked = Vec::new();
         for conn in conns.iter_mut() {
             if conn.state == ConnectionState::Idle {
@@ -232,25 +232,25 @@ impl ConnectionPool {
 
     /// Number of idle connections available for acquisition.
     pub fn available_count(&self) -> usize {
-        let conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         conns.iter().filter(|c| c.state == ConnectionState::Idle).count()
     }
 
     /// Number of connections currently in use.
     pub fn in_use_count(&self) -> usize {
-        let conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         conns.iter().filter(|c| c.state == ConnectionState::InUse).count()
     }
 
     /// Total connections tracked (all states).
     pub fn total_count(&self) -> usize {
-        let conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         conns.len()
     }
 
     /// Return a statistics snapshot.
     pub fn stats(&self) -> PoolStats {
-        let conns = self.connections.lock().unwrap_or_else(|e| e.into_inner());
+        let conns = self.connections.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let available = conns.iter().filter(|c| c.state == ConnectionState::Idle).count();
         let in_use = conns.iter().filter(|c| c.state == ConnectionState::InUse).count();
         let unhealthy = conns.iter().filter(|c| c.state == ConnectionState::Unhealthy).count();

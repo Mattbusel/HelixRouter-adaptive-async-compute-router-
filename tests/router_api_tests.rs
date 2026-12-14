@@ -3,6 +3,7 @@
 //! Covers: `routing_log`, `ema_latency`, `update_config_field`,
 //! `restore_neural_weights`, `pressure`, `choose_strategy` (external call),
 //! and `pressure_burst` from the simulator.
+#![allow(clippy::field_reassign_with_default)]
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 

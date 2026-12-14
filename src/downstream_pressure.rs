@@ -374,7 +374,7 @@ mod tests {
         monitor.update(tel("svc", f64::NAN, 0, 0.0));
         // Pressure should be bounded.
         let p = monitor.combined_pressure();
-        assert!(p.is_finite() && p >= 0.0 && p <= 1.0);
+        assert!(p.is_finite() && (0.0..=1.0).contains(&p));
     }
 
     #[test]

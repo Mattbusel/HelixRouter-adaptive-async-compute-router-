@@ -316,7 +316,7 @@ impl RequestLogger {
         if entry.level < self.min_level {
             return;
         }
-        let mut buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
+        let mut buf = self.buffer.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if buf.len() >= self.capacity {
             buf.pop_front();
         }
@@ -346,7 +346,7 @@ impl RequestLogger {
 
     /// Return up to `n` most-recent entries at or above `min_level`.
     pub fn recent_logs(&self, n: usize, min_level: LogLevel) -> Vec<LogEntry> {
-        let buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
+        let buf = self.buffer.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         buf.iter()
             .rev()
             .filter(|e| e.level >= min_level)
@@ -362,7 +362,7 @@ impl RequestLogger {
             .map(|d| d.as_secs())
             .unwrap_or(0);
         let cutoff = now.saturating_sub(last_secs);
-        let buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
+        let buf = self.buffer.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         buf.iter()
             .filter(|e| e.level == LogLevel::Error && e.request.timestamp_unix >= cutoff)
             .cloned()
@@ -371,7 +371,7 @@ impl RequestLogger {
 
     /// Serialize all buffered entries as JSON lines (one JSON object per line).
     pub fn export_json_lines(&self) -> String {
-        let buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
+        let buf = self.buffer.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut out = String::new();
         for entry in buf.iter() {
             let level = entry.level.to_string();
@@ -405,7 +405,7 @@ impl RequestLogger {
 
     /// Compute aggregate statistics over the current buffer.
     pub fn stats(&self) -> LogStats {
-        let buf = self.buffer.lock().unwrap_or_else(|e| e.into_inner());
+        let buf = self.buffer.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let total_entries = buf.len();
         let error_count = buf.iter().filter(|e| e.level == LogLevel::Error).count();
         let warn_count = buf.iter().filter(|e| e.level == LogLevel::Warn).count();

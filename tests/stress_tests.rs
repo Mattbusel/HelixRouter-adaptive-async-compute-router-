@@ -5,6 +5,7 @@
 //! They are intentionally broad: any panic, hang, or assertion failure indicates
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 //! a real concurrency bug.
+#![allow(clippy::field_reassign_with_default)]
 
 use helixrouter::{
     config::RouterConfig,

@@ -1053,42 +1053,42 @@ async fn metrics_prom(State(router): State<AppState>) -> Response {
     sorted_enqueued.sort_by_key(|(k, _)| *k);
     for (kind, count) in sorted_enqueued {
         use std::fmt::Write as _;
-        let _ = write!(text, "helix_batch_enqueued{{kind=\"{kind}\"}} {count}\n");
+        let _ = writeln!(text, "helix_batch_enqueued{{kind=\"{kind}\"}} {count}");
     }
     text.push_str("# TYPE helix_batch_flushed counter\n");
     let mut sorted_flushed: Vec<_> = snap.batch_flushed.iter().collect();
     sorted_flushed.sort_by_key(|(k, _)| *k);
     for (kind, count) in sorted_flushed {
         use std::fmt::Write as _;
-        let _ = write!(text, "helix_batch_flushed{{kind=\"{kind}\"}} {count}\n");
+        let _ = writeln!(text, "helix_batch_flushed{{kind=\"{kind}\"}} {count}");
     }
     // Blocking panic counter.
     text.push_str("# HELP helix_blocking_panics_total Number of blocking CPU tasks that panicked\n");
     text.push_str("# TYPE helix_blocking_panics_total counter\n");
     {
         use std::fmt::Write as _;
-        let _ = write!(text, "helix_blocking_panics_total {}\n", snap.blocking_panics);
+        let _ = writeln!(text, "helix_blocking_panics_total {}", snap.blocking_panics);
     }
     // CPU queue depth gauge.
     text.push_str("# HELP helix_cpu_queue_depth Current number of jobs queued for CPU pool\n");
     text.push_str("# TYPE helix_cpu_queue_depth gauge\n");
     {
         use std::fmt::Write as _;
-        let _ = write!(text, "helix_cpu_queue_depth {}\n", snap.cpu_queue_depth);
+        let _ = writeln!(text, "helix_cpu_queue_depth {}", snap.cpu_queue_depth);
     }
     // Adaptive decay counter.
     text.push_str("# HELP helix_adaptive_decay_total Total adaptive spawn_threshold decay events\n");
     text.push_str("# TYPE helix_adaptive_decay_total counter\n");
     {
         use std::fmt::Write as _;
-        let _ = write!(text, "helix_adaptive_decay_total {}\n", snap.adaptive_decay_count);
+        let _ = writeln!(text, "helix_adaptive_decay_total {}", snap.adaptive_decay_count);
     }
     // Batch miss counter.
     text.push_str("# HELP helix_batch_miss_total Total batch buffer misses (unknown job kind)\n");
     text.push_str("# TYPE helix_batch_miss_total counter\n");
     {
         use std::fmt::Write as _;
-        let _ = write!(text, "helix_batch_miss_total {}\n", snap.batch_miss_count);
+        let _ = writeln!(text, "helix_batch_miss_total {}", snap.batch_miss_count);
     }
     // SLA violation counters per job kind.
     {
@@ -1096,18 +1096,18 @@ async fn metrics_prom(State(router): State<AppState>) -> Response {
         text.push_str("# HELP helix_sla_violations_total Total SLA violations per job kind\n");
         text.push_str("# TYPE helix_sla_violations_total counter\n");
         let sla = router.sla_violation_counts();
-        let _ = write!(text, "helix_sla_violations_total{{kind=\"hash_mix\"}} {}\n", sla.hash_mix);
-        let _ = write!(text, "helix_sla_violations_total{{kind=\"prime_count\"}} {}\n", sla.prime_count);
-        let _ = write!(text, "helix_sla_violations_total{{kind=\"monte_carlo_risk\"}} {}\n", sla.monte_carlo_risk);
+        let _ = writeln!(text, "helix_sla_violations_total{{kind=\"hash_mix\"}} {}", sla.hash_mix);
+        let _ = writeln!(text, "helix_sla_violations_total{{kind=\"prime_count\"}} {}", sla.prime_count);
+        let _ = writeln!(text, "helix_sla_violations_total{{kind=\"monte_carlo_risk\"}} {}", sla.monte_carlo_risk);
         text.push_str("# HELP helix_deadline_exceeded_total Total jobs rejected due to expired deadline\n");
         text.push_str("# TYPE helix_deadline_exceeded_total counter\n");
-        let _ = write!(text, "helix_deadline_exceeded_total {}\n", router.deadline_exceeded_count());
+        let _ = writeln!(text, "helix_deadline_exceeded_total {}", router.deadline_exceeded_count());
         text.push_str("# HELP helix_kind_routed_total Total jobs routed per job kind\n");
         text.push_str("# TYPE helix_kind_routed_total counter\n");
         let kr = router.kind_routing_stats();
-        let _ = write!(text, "helix_kind_routed_total{{kind=\"hash_mix\"}} {}\n", kr.hash_mix);
-        let _ = write!(text, "helix_kind_routed_total{{kind=\"prime_count\"}} {}\n", kr.prime_count);
-        let _ = write!(text, "helix_kind_routed_total{{kind=\"monte_carlo_risk\"}} {}\n", kr.monte_carlo_risk);
+        let _ = writeln!(text, "helix_kind_routed_total{{kind=\"hash_mix\"}} {}", kr.hash_mix);
+        let _ = writeln!(text, "helix_kind_routed_total{{kind=\"prime_count\"}} {}", kr.prime_count);
+        let _ = writeln!(text, "helix_kind_routed_total{{kind=\"monte_carlo_risk\"}} {}", kr.monte_carlo_risk);
     }
 
     let mut resp = (StatusCode::OK, text).into_response();
@@ -1299,6 +1299,7 @@ async fn get_timeout_stats(State(router): State<AppState>) -> impl IntoResponse 
 }
 
 #[cfg(test)]
+#[allow(clippy::absurd_extreme_comparisons)]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;

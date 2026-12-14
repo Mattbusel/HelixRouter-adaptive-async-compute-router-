@@ -434,7 +434,7 @@ impl IdempotencyDeduplicator {
 
     /// Check whether an idempotency key has been seen.
     pub fn check_idempotency_key(&self, key: &str) -> IdemDedupeDecision {
-        let store = self.idempotency_store.read().unwrap();
+        let store = self.idempotency_store.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         match store.get(key) {
             None => IdemDedupeDecision::New,
             Some(entry) if entry.is_expired() => IdemDedupeDecision::New,
@@ -450,7 +450,7 @@ impl IdempotencyDeduplicator {
 
     /// Record a response hash for an idempotency key.
     pub fn record_idempotency_key(&self, key: &str, response_hash: u64) {
-        let mut store = self.idempotency_store.write().unwrap();
+        let mut store = self.idempotency_store.write().unwrap_or_else(std::sync::PoisonError::into_inner);
         store.insert(
             key.to_owned(),
             IdempotencyEntry::new(key, response_hash, self.window_secs),
@@ -460,7 +460,7 @@ impl IdempotencyDeduplicator {
     /// Check whether a request fingerprint has been seen.
     pub fn check_fingerprint(&self, fp: &RequestFingerprint) -> IdemDedupeDecision {
         let hash = fp.composite_hash();
-        let store = self.fingerprint_store.read().unwrap();
+        let store = self.fingerprint_store.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         match store.get(&hash) {
             None => IdemDedupeDecision::New,
             Some(entry) if entry.is_expired() => IdemDedupeDecision::New,
@@ -477,7 +477,7 @@ impl IdempotencyDeduplicator {
     /// Record a response hash for a fingerprint.
     pub fn record_fingerprint(&self, fp: &RequestFingerprint, response_hash: u64) {
         let hash = fp.composite_hash();
-        let mut store = self.fingerprint_store.write().unwrap();
+        let mut store = self.fingerprint_store.write().unwrap_or_else(std::sync::PoisonError::into_inner);
         store.insert(
             hash,
             IdempotencyEntry::new(format!("fp:{hash}"), response_hash, self.window_secs),
@@ -488,13 +488,13 @@ impl IdempotencyDeduplicator {
     pub fn purge_expired(&self) -> usize {
         let mut count = 0;
         {
-            let mut store = self.idempotency_store.write().unwrap();
+            let mut store = self.idempotency_store.write().unwrap_or_else(std::sync::PoisonError::into_inner);
             let before = store.len();
             store.retain(|_, e| !e.is_expired());
             count += before - store.len();
         }
         {
-            let mut store = self.fingerprint_store.write().unwrap();
+            let mut store = self.fingerprint_store.write().unwrap_or_else(std::sync::PoisonError::into_inner);
             let before = store.len();
             store.retain(|_, e| !e.is_expired());
             count += before - store.len();
@@ -504,8 +504,8 @@ impl IdempotencyDeduplicator {
 
     /// Return aggregate statistics.
     pub fn stats(&self) -> IdemDedupeStats {
-        let ikeys = self.idempotency_store.read().unwrap();
-        let fps = self.fingerprint_store.read().unwrap();
+        let ikeys = self.idempotency_store.read().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let fps = self.fingerprint_store.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         let dup_count: u64 = ikeys
             .values()
             .map(|e| e.hit_count.load(std::sync::atomic::Ordering::Relaxed))
@@ -523,6 +523,7 @@ impl IdempotencyDeduplicator {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod idempotency_tests {
     use super::*;
 

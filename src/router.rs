@@ -1918,7 +1918,7 @@ async fn flush_batch_kind(inner: Arc<Inner>, kind: JobKind) {
     {
         let mut prev_seq: Option<u64> = None;
         for e in &batch {
-            if prev_seq.map_or(false, |p| e.seq < p) {
+            if prev_seq.is_some_and(|p| e.seq < p) {
                 tracing::warn!(
                     "batch flush reorder detected after sort: seq {} flushed after seq {} for kind {:?}",
                     e.seq,
@@ -1951,6 +1951,7 @@ async fn flush_batch_kind(inner: Arc<Inner>, kind: JobKind) {
 }
 
 #[cfg(test)]
+#[allow(clippy::field_reassign_with_default, clippy::panic)]
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
@@ -2663,7 +2664,7 @@ mod tests {
 
         // Capture executed seq order by injecting entries directly into the batch queue.
         let kind = JobKind::HashMix;
-        let executed_seqs: Arc<StdMutex<Vec<u64>>> = Arc::new(StdMutex::new(Vec::new()));
+        let _executed_seqs: Arc<StdMutex<Vec<u64>>> = Arc::new(StdMutex::new(Vec::new()));
 
         {
             let buf = router.inner.batches.get(&kind).expect("kind registered");
@@ -2683,7 +2684,7 @@ mod tests {
 
         // Read back the queue and sort it as flush_batch_kind does.
         let buf = router.inner.batches.get(&kind).expect("kind registered");
-        let mut q = buf.lock().await;
+        let q = buf.lock().await;
         let mut batch: Vec<&BatchEntry> = q.iter().collect();
         batch.sort_by_key(|e| e.seq);
         let sorted_seqs: Vec<u64> = batch.iter().map(|e| e.seq).collect();
@@ -2968,7 +2969,7 @@ mod tests {
         // At exactly available_parallelism() threads, no warning should be emitted
         // (this test verifies the boundary condition without inspecting log output).
         let available = std::thread::available_parallelism()
-            .map(|n| n.into())
+            .map(std::convert::Into::into)
             .unwrap_or(1usize);
         let mut cfg = RouterConfig::default();
         cfg.cpu_parallelism = available;

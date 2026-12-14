@@ -339,7 +339,7 @@ impl ReservationManager {
         fraction: f64,
         priority: ReservationPriority,
     ) -> ReservationId {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.add(caller_id, fraction, priority)
     }
 
@@ -348,14 +348,14 @@ impl ReservationManager {
     /// Returns `true` if the reservation existed and was removed; `false` if
     /// the id was not found (already removed or never created).
     pub fn remove_reservation(&self, id: ReservationId) -> bool {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.remove(id)
     }
 
     /// Total fraction of capacity currently reserved across all active reservations.
     #[must_use]
     pub fn reserved_fraction(&self) -> f64 {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.reserved_fraction()
     }
 
@@ -368,14 +368,14 @@ impl ReservationManager {
     /// Determine whether a request from `caller_id` at `priority` should be
     /// admitted given the current reservation state.
     pub fn can_admit(&self, caller_id: &str, priority: ReservationPriority) -> bool {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.can_admit(caller_id, priority)
     }
 
     /// Return a full snapshot of current reservation state.
     #[must_use]
     pub fn snapshot(&self) -> ReservationSnapshot {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let reserved = state.reserved_fraction();
         ReservationSnapshot {
             active_count: state.reservations.len(),

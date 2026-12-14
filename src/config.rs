@@ -27,20 +27,17 @@ use tracing::{info, warn};
 /// Priority level for a job kind's SLA.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum SLAPriority {
     /// High priority — SLA violations are counted as critical.
     High,
     /// Normal priority — SLA violations are counted as warnings.
+    #[default]
     Normal,
     /// Low priority — SLA violations are informational only.
     Low,
 }
 
-impl Default for SLAPriority {
-    fn default() -> Self {
-        SLAPriority::Normal
-    }
-}
 
 /// Per-job-kind SLA configuration.
 ///
@@ -551,7 +548,7 @@ where
 }
 
 #[cfg(test)]
-#[allow(clippy::unwrap_used, clippy::expect_used)]
+#[allow(clippy::unwrap_used, clippy::expect_used, clippy::field_reassign_with_default)]
 mod tests {
     use super::*;
 

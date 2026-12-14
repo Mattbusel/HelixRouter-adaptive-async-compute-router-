@@ -251,7 +251,7 @@ impl MessageRouter {
     pub fn subscribe(&self, conn_id: &str, topic: &str) {
         self.subscriptions
             .entry(topic.to_owned())
-            .or_insert_with(HashSet::new)
+            .or_default()
             .insert(conn_id.to_owned());
     }
 

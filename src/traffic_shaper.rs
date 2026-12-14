@@ -197,7 +197,7 @@ impl TrafficShaper {
 
     /// Current number of requests waiting in the queue for `class`.
     pub fn queue_depth(&self, class: &TrafficClass) -> usize {
-        self.queues.get(class).map_or(0, |q| q.len())
+        self.queues.get(class).map_or(0, std::collections::VecDeque::len)
     }
 
     /// Drain all requests from `class`'s queue that can now be admitted.
@@ -209,7 +209,7 @@ impl TrafficShaper {
 
         loop {
             // Peek at the front of the queue.
-            let has_front = self.queues.get(class).map_or(false, |q| !q.is_empty());
+            let has_front = self.queues.get(class).is_some_and(|q| !q.is_empty());
             if !has_front {
                 break;
             }
@@ -221,7 +221,7 @@ impl TrafficShaper {
             };
 
             if bucket.try_consume(1, now_ms) {
-                if let Some(id) = self.queues.get_mut(class).and_then(|q| q.pop_front()) {
+                if let Some(id) = self.queues.get_mut(class).and_then(std::collections::VecDeque::pop_front) {
                     admitted.push(id);
                 }
             } else {
@@ -236,6 +236,7 @@ impl TrafficShaper {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
+#[allow(clippy::field_reassign_with_default)]
 mod tests {
     #[allow(clippy::wildcard_imports)]
     use super::*;

@@ -309,14 +309,14 @@ impl PriorityMonitor {
     ///
     /// Must be called when a job starts executing so the monitor can track it.
     pub fn register_job(&self, id: u64, priority: Priority) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.register(id, priority);
         tracing::debug!(job_id = id, %priority, "PriorityMonitor: job registered");
     }
 
     /// Remove a job from the in-flight set (called on completion or drop).
     pub fn complete_job(&self, id: u64) {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.complete(id);
         tracing::debug!(job_id = id, "PriorityMonitor: job completed");
     }
@@ -328,7 +328,7 @@ impl PriorityMonitor {
     /// - `Escalate`: treat the `high_job_id` as Critical in future scheduling.
     /// - `Preempt`: interrupt / re-queue the `low_blocker_id` job.
     pub fn tick(&self) -> Vec<InversionEvent> {
-        let mut state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let mut state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let events = state.detect_inversions();
 
         for ev in &events {
@@ -366,7 +366,7 @@ impl PriorityMonitor {
     /// Return a statistics snapshot.
     #[must_use]
     pub fn snapshot(&self) -> PriorityMonitorSnapshot {
-        let state = self.inner.lock().unwrap_or_else(|p| p.into_inner());
+        let state = self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 
         let mut by_priority: HashMap<String, usize> = HashMap::new();
         for job in state.jobs.values() {

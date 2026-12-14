@@ -135,15 +135,15 @@ impl RetryMiddleware {
 
     /// Register a retry policy for a route prefix.
     pub fn add_policy(&self, route_prefix: &str, policy: RetryPolicy) {
-        let mut policies = self.policies.write().unwrap();
+        let mut policies = self.policies.write().unwrap_or_else(std::sync::PoisonError::into_inner);
         policies.push((route_prefix.to_string(), policy));
         // Keep longest-prefix first for correct matching
-        policies.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+        policies.sort_by_key(|p| std::cmp::Reverse(p.0.len()));
     }
 
     /// Return the most specific policy for `route`, or the default policy.
     pub fn get_policy(&self, route: &str) -> RetryPolicy {
-        let policies = self.policies.read().unwrap();
+        let policies = self.policies.read().unwrap_or_else(std::sync::PoisonError::into_inner);
         for (prefix, policy) in policies.iter() {
             if route.starts_with(prefix.as_str()) {
                 return policy.clone();
@@ -216,6 +216,7 @@ impl RetryMiddleware {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 

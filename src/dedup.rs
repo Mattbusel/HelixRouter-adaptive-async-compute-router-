@@ -407,7 +407,7 @@ mod tests {
 
     #[test]
     fn test_stats_zero_rate_when_no_duplicates() {
-        let mut dedup = JobDeduplicator::with_default_ttl();
+        let dedup = JobDeduplicator::with_default_ttl();
         let stats = dedup.stats();
         assert_eq!(stats.dedup_rate, 0.0);
     }

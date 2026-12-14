@@ -115,7 +115,7 @@ impl CacheWarmer {
                     .iter()
                     .map(|(key, p)| (key, p.total_hits()))
                     .collect();
-                by_total.sort_by(|a, b| b.1.cmp(&a.1));
+                by_total.sort_by_key(|e| std::cmp::Reverse(e.1));
                 by_total
                     .into_iter()
                     .take(*k)
@@ -152,7 +152,7 @@ impl CacheWarmer {
             return vec![];
         }
         keys.chunks(batch_size)
-            .map(|chunk| chunk.to_vec())
+            .map(<[std::string::String]>::to_vec)
             .collect()
     }
 

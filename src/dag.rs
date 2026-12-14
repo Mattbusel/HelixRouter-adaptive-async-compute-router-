@@ -375,7 +375,7 @@ impl DagExecutor {
             return Err(DagError::EmptyDag);
         }
 
-        let topo = dag.topological_order().ok_or_else(|| DagError::CycleDetected {
+        let topo = dag.topological_order().ok_or(DagError::CycleDetected {
             from: NodeId(0),
             to: NodeId(0),
         })?;

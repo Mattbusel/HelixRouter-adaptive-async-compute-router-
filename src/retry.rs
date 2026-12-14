@@ -106,7 +106,7 @@ impl RetryState {
             raw_ms.ceil()
         };
         let final_ms = (jittered_ms as u64).min(policy.max_backoff.as_millis() as u64);
-        self.next_backoff = Duration::from_millis(final_ms.max(0));
+        self.next_backoff = Duration::from_millis(final_ms);
     }
 }
 

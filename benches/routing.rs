@@ -1,3 +1,4 @@
+#![allow(clippy::unwrap_used)]
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use helixrouter::{
     config::RouterConfig,
@@ -125,7 +126,7 @@ fn bench_router_scaling_sweep(c: &mut Criterion) {
                         for h in handles {
                             let _ = h.await;
                         }
-                    })
+                    });
                 });
             },
         );
@@ -161,7 +162,7 @@ fn bench_neural_choose(c: &mut Criterion) {
     let job = make_job(1, 50_000, 0.5);
     let pressure = 0.5f64;
     c.bench_function("neural/choose", |b| {
-        b.iter(|| black_box(neural.choose(black_box(&job), black_box(pressure))))
+        b.iter(|| black_box(neural.choose(black_box(&job), black_box(pressure))));
     });
 }
 
@@ -174,8 +175,8 @@ fn bench_router_batch_flush(c: &mut Criterion) {
                 // Submit a batch job (high scaling potential -> batch strategy)
                 let job = make_job(1, 100_000, 0.9);
                 let _ = router.submit(job).await;
-            })
-        })
+            });
+        });
     });
 }
 

@@ -1,6 +1,7 @@
 //! Route your own work through HelixRouter with `Router::run`.
 //!
 //! Run with `cargo run --example own_work`. No server, no browser.
+#![allow(clippy::panic)]
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;

@@ -272,7 +272,7 @@ mod tests {
     #[test]
     fn test_strategy_ord() {
         // Ord is derived; just verify it doesn't panic
-        let mut v = vec![Strategy::Drop, Strategy::Inline, Strategy::Batch];
+        let mut v = [Strategy::Drop, Strategy::Inline, Strategy::Batch];
         v.sort();
         assert_eq!(v[0], Strategy::Inline);
     }

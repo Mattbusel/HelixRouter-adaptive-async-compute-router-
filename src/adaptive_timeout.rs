@@ -470,6 +470,6 @@ mod tests {
         for i in 0..7 {
             mgr.record_latency("k", i * 10);
         }
-        assert_eq!(mgr.window("k").map(|w| w.len()), Some(7));
+        assert_eq!(mgr.window("k").map(super::LatencyWindow::len), Some(7));
     }
 }

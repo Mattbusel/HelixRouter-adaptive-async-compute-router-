@@ -333,6 +333,7 @@ impl LoadBalancer {
         };
         for backend in &inner.backends {
             if backend.id == backend_id {
+                #[allow(deprecated)] // try_update needs Rust 1.95; MSRV is 1.85
                 backend
                     .active_connections
                     .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| {

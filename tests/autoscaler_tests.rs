@@ -407,6 +407,7 @@ fn load_observation_clone_is_independent() {
     let o = obs(1, 100, 0.5, 0.1);
     let mut clone = o.clone();
     clone.total_jobs = 9999;
+    assert_eq!(clone.total_jobs, 9999);
     assert_eq!(o.total_jobs, 100, "original must be unmodified");
 }
 

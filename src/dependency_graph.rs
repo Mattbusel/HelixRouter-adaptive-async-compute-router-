@@ -317,7 +317,7 @@ impl DependencyGraph {
     pub fn recovery_order(&self) -> Vec<String> {
         // Topological sort of all nodes ordered so that dependencies come before
         // the services that depend on them (Kahn's, considering all edge types).
-        let node_ids: Vec<&str> = self.nodes.keys().map(|s| s.as_str()).collect();
+        let node_ids: Vec<&str> = self.nodes.keys().map(std::string::String::as_str).collect();
 
         let mut in_degree: HashMap<&str, usize> =
             node_ids.iter().map(|&id| (id, 0)).collect();
@@ -363,7 +363,7 @@ impl DependencyGraph {
         }
 
         // Append any nodes not yet included (cycle participants).
-        let seen: HashSet<&str> = order.iter().map(|s| s.as_str()).collect();
+        let seen: HashSet<&str> = order.iter().map(std::string::String::as_str).collect();
         let mut remaining: Vec<&str> = node_ids
             .iter()
             .copied()

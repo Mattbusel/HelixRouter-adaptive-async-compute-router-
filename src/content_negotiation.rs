@@ -154,16 +154,6 @@ impl fmt::Display for ContentEncoding {
 }
 
 impl ContentEncoding {
-    fn from_str(s: &str) -> Option<Self> {
-        match s.to_lowercase().as_str() {
-            "identity" | "" => Some(ContentEncoding::Identity),
-            "gzip" => Some(ContentEncoding::Gzip),
-            "deflate" => Some(ContentEncoding::Deflate),
-            "br" => Some(ContentEncoding::Br),
-            "zstd" => Some(ContentEncoding::Zstd),
-            _ => None,
-        }
-    }
 }
 
 // ── EncodingNegotiator ────────────────────────────────────────────────────────
@@ -263,7 +253,7 @@ impl LanguageTag {
 
         let mut parts = tag_part.splitn(2, '-');
         let language = parts.next().unwrap_or("").to_lowercase();
-        let region = parts.next().map(|r| r.to_uppercase());
+        let region = parts.next().map(str::to_uppercase);
 
         LanguageTag { language, region, quality: q }
     }
@@ -348,7 +338,7 @@ impl ContentNegotiator {
             .iter()
             .filter_map(|s| MediaType::parse(s))
             .collect();
-        accept_hdr.preferred(&available).map(|mt| mt.to_str())
+        accept_hdr.preferred(&available).map(MediaType::to_str)
     }
 
     /// Negotiate a content encoding from an `Accept-Encoding` header.
@@ -389,6 +379,7 @@ impl ContentNegotiator {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 

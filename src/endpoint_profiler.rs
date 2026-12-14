@@ -229,7 +229,7 @@ impl EndpointProfiler {
         let max_latency: u64 = self
             .profiles
             .values()
-            .filter_map(|p| p.stats())
+            .filter_map(EndpointProfile::stats)
             .map(|s| s.p50_ms)
             .max()
             .unwrap_or(1)
@@ -276,6 +276,7 @@ impl EndpointProfiler {
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
+#[allow(clippy::expect_used)]
 mod tests {
     #[allow(clippy::wildcard_imports)]
     use super::*;
